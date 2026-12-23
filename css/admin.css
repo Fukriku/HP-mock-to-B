@@ -49,6 +49,7 @@ button{cursor:pointer}
 .image input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .image input[type=file]:focus-visible+label{outline:3px solid #2F6FDE;outline-offset:2px}
 .image label{cursor:pointer}
+.image .field{width:100%}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .toggle{display:flex;align-items:center;gap:10px;min-height:44px}
 .toggle input{width:20px;height:20px;margin:0;accent-color:#1B1F24}

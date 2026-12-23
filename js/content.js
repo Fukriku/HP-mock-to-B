@@ -7,6 +7,7 @@ const DEFAULTS = {
   "ink": "#14211F",
   "logo": "",
   "logoName": true,
+  "heroPos": "center",
   "heroPhoto": "",
   "aboutPhoto": "",
   "case1Photo": "",
@@ -59,6 +60,7 @@ const DEFAULTS = {
 };
 const COLOR_KEYS = ['main', 'accent', 'ground', 'ink'];
 const IMAGE_KEYS = ["logo", "heroPhoto", "aboutPhoto", "case1Photo", "case2Photo", "case3Photo"];
+const POSITIONS = ['center', 'top', 'bottom', 'left', 'right'];
 const SNS_COUNT = 6;
 const STORAGE_KEY = 'hp-mock:published';
 
@@ -88,6 +90,7 @@ function normalize(saved) {
     if (typeof saved[k] !== typeof DEFAULTS[k]) continue;
     if (COLOR_KEYS.includes(k) && !isHex(saved[k])) continue;
     if (IMAGE_KEYS.includes(k) && saved[k] && !isImage(saved[k])) continue;
+    if (k === 'heroPos' && !POSITIONS.includes(saved[k])) continue;
     v[k] = saved[k];
   }
   return v;
@@ -109,6 +112,7 @@ function apply(v, doc = document) {
     t1: mix(main, ground, 0.1), t2: mix(main, ground, 0.28), t3: mix(main, ground, 0.6),
     muted: mix(ink, ground, 0.74), line: mix(ink, ground, 0.2), 'dark-line': mix(textOn(dark), dark, 0.25),
   };
+  doc.documentElement.style.setProperty('--hero-pos', v.heroPos);
   for (const [k, c] of Object.entries(vars)) doc.documentElement.style.setProperty('--' + k, c);
 
   doc.title = v.company;

@@ -82,6 +82,7 @@ const IMAGES = [
     "1200 × 675px"
   ]
 ];
+const POSITIONS = [['center', '中央'], ['top', '上'], ['bottom', '下'], ['left', '左'], ['right', '右']];
 const SECTIONS = [
   {
     "label": "トップ",
@@ -355,6 +356,14 @@ async function prepareImage(file, isLogo) {
   canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
   return isLogo ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.82);
 }
+// PCとスマホでは写真の切り取られ方が違うため、残したい側を選べるようにする
+function positionField(img) {
+  const select = h('select', { id: 'hero-pos', onchange: () => { put({ heroPos: select.value }); img.style.objectPosition = select.value; } },
+    POSITIONS.map(([value, label]) => h('option', { value }, label)));
+  select.value = draft.heroPos;
+  img.style.objectPosition = draft.heroPos;
+  return h('div', { className: 'field' }, h('label', { htmlFor: select.id }, '写真の見せたい位置'), select);
+}
 function imageRow([key, label, size]) {
   const isLogo = key === 'logo';
   const error = h('p', { className: 'note bad', role: 'alert' });
@@ -368,14 +377,17 @@ function imageRow([key, label, size]) {
       input.value = '';
     },
   });
+  const isHero = key === 'heroPhoto';
+  const thumb = draft[key] ? h('img', { src: draft[key], alt: '', className: isLogo ? 'contain' : '' }) : isLogo ? '仮のロゴ' : isHero ? '未設定' : '見本の絵';
   return h('div', { className: 'image' },
-    h('div', { className: 'thumb' }, draft[key] ? h('img', { src: draft[key], alt: '', className: isLogo ? 'contain' : '' }) : isLogo ? '仮のロゴ' : '見本の絵'),
+    h('div', { className: 'thumb' }, thumb),
     h('div', {},
       h('div', {}, h('h2', {}, label), h('p', { className: 'note' }, `推奨 ${size}`)),
       h('div', { className: 'actions' },
         input, h('label', { className: 'button', htmlFor: input.id }, '画像を選ぶ'),
         draft[key] && h('button', { type: 'button', className: 'button', onclick: () => { put({ [key]: '' }); render(); } }, '外す')),
       isLogo && h('label', { className: 'toggle' }, h('input', { type: 'checkbox', checked: draft.logoName, onchange: (e) => put({ logoName: e.target.checked }) }), 'ロゴの横に会社名も出す'),
+      isHero && draft[key] && positionField(thumb),
       error));
 }
 const imagePanel = () => [h('p', { className: 'note' }, '画像を選ぶと、プレビューにすぐ表示されます。「公開する」を押すまで、サイトには出ません。'), ...IMAGES.map(imageRow)];

@@ -17,6 +17,8 @@ button,input,textarea{font:inherit}
 .pic{position:relative;overflow:hidden;background:var(--t1);border-radius:4px}
 .pic .art,.pic img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 
+.photo-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--t2);color:var(--ink);line-height:1.7;font-weight:700;text-align:center}
+
 .header{position:relative;z-index:2;background:var(--ground)}
 .header-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:92px}
 .brand{display:flex;align-items:center;gap:12px;min-height:44px;font-size:18px;font-weight:700}
@@ -30,7 +32,8 @@ button,input,textarea{font:inherit}
 .hero{display:flex;background:var(--main);color:var(--on-main)}
 .hero-text{flex:1 1 54%;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:28px;padding:72px 32px 72px max(48px,calc((100vw - 1280px)/2 + 48px))}
 .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.32}
-.hero p{max-width:500px;font-size:17px;line-height:1.95}
+.hero-text p{max-width:500px;font-size:17px;line-height:1.95}
+.hero .pic img{object-position:var(--hero-pos,center)}
 .hero .pic{flex:1 1 46%;min-width:0;height:680px;border-radius:0}
 .btn{display:inline-flex;align-items:center;gap:14px;min-height:60px;margin-top:8px;padding:0 28px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:700}
 
