@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>サイト編集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body data-pane="edit">
+<header class="bar">
+<div><h1>サイト編集</h1><p id="status" role="status"></p></div>
+<div class="bar-actions">
+<a class="button" href="index.html" target="_blank" rel="noopener">サイトを見る</a>
+<button class="button" id="revert" type="button">変更を取り消す</button>
+<button class="button primary" id="publish" type="button">公開する</button>
+</div>
+</header>
+<div class="panes seg" id="panes">
+<button type="button" data-value="edit" aria-pressed="true">編集</button>
+<button type="button" data-value="view" aria-pressed="false">プレビュー</button>
+</div>
+<div class="body">
+<section class="edit" aria-label="編集">
+<div class="tabs"><div class="seg" id="tabs">
+<button type="button" data-value="color" aria-pressed="true">カラー</button>
+<button type="button" data-value="image" aria-pressed="false">ロゴ・写真</button>
+<button type="button" data-value="text" aria-pressed="false">文章</button>
+<button type="button" data-value="sns" aria-pressed="false">SNS</button>
+</div></div>
+<div class="panel" id="panel"></div>
+</section>
+<section class="view" aria-label="プレビュー">
+<div class="view-head"><h2>プレビュー</h2><div class="seg" id="devices">
+<button type="button" data-value="pc" aria-pressed="true">PC</button>
+<button type="button" data-value="sp" aria-pressed="false">スマホ</button>
+</div></div>
+<div class="stage" id="stage"><iframe id="preview" title="サイトのプレビュー" src="index.html?preview"></iframe></div>
+</section>
+</div>
+<script src="js/content.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
