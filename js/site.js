@@ -28,6 +28,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); button.focus(); }
 });
 
+const deck = document.querySelector('[data-deck]');
+const pause = deck.querySelector('.m-pause');
+pause.addEventListener('click', () => { pause.textContent = deck.classList.toggle('m-paused') ? '動かす' : '止める'; });
+
 document.getElementById('contact-form').addEventListener('submit', (e) => {
   e.preventDefault();
   e.target.hidden = true;

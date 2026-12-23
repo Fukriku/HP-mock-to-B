@@ -1,14 +1,16 @@
 // サイトの初期値と、値をページに反映する処理。index.html と admin.html の両方で使います。
 (() => {
 const DEFAULTS = {
-  "main": "#0B4F4A",
-  "accent": "#FF8A4C",
-  "ground": "#F2F5F4",
-  "ink": "#14211F",
+  "main": "#1A1850",
+  "accent": "#7DF0CF",
+  "ground": "#EFF1F7",
+  "ink": "#15162B",
   "logo": "",
   "logoName": true,
   "heroPos": "center",
   "heroPhoto": "",
+  "heroPhoto2": "",
+  "heroPhoto3": "",
   "aboutPhoto": "",
   "case1Photo": "",
   "case2Photo": "",
@@ -59,7 +61,7 @@ const DEFAULTS = {
   "hours": "[受付時間]"
 };
 const COLOR_KEYS = ['main', 'accent', 'ground', 'ink'];
-const IMAGE_KEYS = ["logo", "heroPhoto", "aboutPhoto", "case1Photo", "case2Photo", "case3Photo"];
+const IMAGE_KEYS = ["logo", "heroPhoto", "heroPhoto2", "heroPhoto3", "aboutPhoto", "case1Photo", "case2Photo", "case3Photo"];
 const POSITIONS = ['center', 'top', 'bottom', 'left', 'right'];
 const SNS_COUNT = 6;
 const STORAGE_KEY = 'hp-mock:published';
@@ -103,13 +105,20 @@ function save(v) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); return true; } catch { return false; }
 }
 
+function setPhoto(el, src) {
+  let img = el.querySelector('.photo');
+  if (!src) { img?.remove(); return; }
+  if (!img) { img = el.ownerDocument.createElement('img'); img.className = 'photo'; img.alt = ''; el.append(img); }
+  if (img.getAttribute('src') !== src) img.src = src;
+}
+
 function apply(v, doc = document) {
   const { main, accent, ground, ink } = v;
   const dark = mix(main, '#000000', 0.62);
   const vars = {
     main, accent, ground, ink, dark,
     'on-main': textOn(main), 'on-accent': textOn(accent), 'on-dark': textOn(dark),
-    t1: mix(main, ground, 0.1), t2: mix(main, ground, 0.28), t3: mix(main, ground, 0.6),
+    bar: mix(textOn(main), main, 0.3), t1: mix(main, ground, 0.1), t2: mix(main, ground, 0.28), t3: mix(main, ground, 0.6),
     muted: mix(ink, ground, 0.74), line: mix(ink, ground, 0.2), 'dark-line': mix(textOn(dark), dark, 0.25),
   };
   doc.documentElement.style.setProperty('--hero-pos', v.heroPos);
@@ -120,13 +129,17 @@ function apply(v, doc = document) {
     if (el.textContent !== v[el.dataset.text]) el.textContent = v[el.dataset.text];
   });
 
-  doc.querySelectorAll('[data-photo]').forEach((el) => {
-    const src = v[el.dataset.photo];
-    let img = el.querySelector('img');
-    if (src && !img) { img = doc.createElement('img'); img.alt = ''; el.append(img); }
-    if (img && !src) img.remove();
-    else if (img && img.getAttribute('src') !== src) img.src = src;
-  });
+  doc.querySelectorAll('[data-photo]').forEach((el) => setPhoto(el, v[el.dataset.photo]));
+
+  // トップの写真: 入れた枚数だけを使う。1枚もなければ仮画像を3枚出す
+  const shots = [v.heroPhoto, v.heroPhoto2, v.heroPhoto3].filter(Boolean);
+  const deck = doc.querySelector('[data-deck]');
+  for (const n of [1, 2, 3]) {
+    deck.classList.toggle(`m-n${n}`, (shots.length || 3) === n);
+    const card = deck.querySelector(`.m-card${n}`);
+    setPhoto(card, shots[n - 1]);
+    card.querySelector('.m-temp').hidden = shots.length > 0;
+  }
 
   const brand = doc.querySelector('[data-brand]');
   const logo = brand.querySelector('.logo');

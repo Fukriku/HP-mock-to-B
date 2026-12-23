@@ -2,6 +2,13 @@
 const S = window.SiteContent;
 const PRESETS = [
   {
+    "label": "夜光",
+    "main": "#1A1850",
+    "accent": "#7DF0CF",
+    "ground": "#EFF1F7",
+    "ink": "#15162B"
+  },
+  {
     "label": "深緑",
     "main": "#0B4F4A",
     "accent": "#FF8A4C",
@@ -37,6 +44,13 @@ const PRESETS = [
     "ink": "#191B1D"
   },
   {
+    "label": "銀",
+    "main": "#2E3640",
+    "accent": "#6FA0FF",
+    "ground": "#F1F3F5",
+    "ink": "#1A1F26"
+  },
+  {
     "label": "空",
     "main": "#25709B",
     "accent": "#FFD166",
@@ -58,8 +72,18 @@ const IMAGES = [
   ],
   [
     "heroPhoto",
-    "トップの写真",
-    "1600 × 1400px"
+    "トップの写真 1",
+    "縦長 1200 × 1500px"
+  ],
+  [
+    "heroPhoto2",
+    "トップの写真 2",
+    "縦長 1200 × 1500px"
+  ],
+  [
+    "heroPhoto3",
+    "トップの写真 3",
+    "縦長 1200 × 1500px"
   ],
   [
     "aboutPhoto",
@@ -348,21 +372,20 @@ async function prepareImage(file, isLogo) {
     if (file.size > 300 * 1024) throw new Error('too large');
     return src;
   }
-  const max = isLogo ? 600 : 1600;
+  const max = isLogo ? 600 : 1300;
   const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(img.naturalWidth * scale);
   canvas.height = Math.round(img.naturalHeight * scale);
   canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-  return isLogo ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.82);
+  return isLogo ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.8);
 }
 // PCとスマホでは写真の切り取られ方が違うため、残したい側を選べるようにする
-function positionField(img) {
-  const select = h('select', { id: 'hero-pos', onchange: () => { put({ heroPos: select.value }); img.style.objectPosition = select.value; } },
+function positionField() {
+  const select = h('select', { id: 'hero-pos', onchange: () => { put({ heroPos: select.value }); render(); $('hero-pos').focus(); } },
     POSITIONS.map(([value, label]) => h('option', { value }, label)));
   select.value = draft.heroPos;
-  img.style.objectPosition = draft.heroPos;
-  return h('div', { className: 'field' }, h('label', { htmlFor: select.id }, '写真の見せたい位置'), select);
+  return h('div', { className: 'field' }, h('label', { htmlFor: select.id }, 'トップの写真の見せたい位置'), select);
 }
 function imageRow([key, label, size]) {
   const isLogo = key === 'logo';
@@ -377,8 +400,9 @@ function imageRow([key, label, size]) {
       input.value = '';
     },
   });
-  const isHero = key === 'heroPhoto';
-  const thumb = draft[key] ? h('img', { src: draft[key], alt: '', className: isLogo ? 'contain' : '' }) : isLogo ? '仮のロゴ' : isHero ? '未設定' : '見本の絵';
+  const isHero = key.startsWith('heroPhoto');
+  const thumb = draft[key] ? h('img', { src: draft[key], alt: '', className: isLogo ? 'contain' : '' }) : isLogo ? '仮のロゴ' : '仮画像';
+  if (isHero && draft[key]) thumb.style.objectPosition = draft.heroPos;
   return h('div', { className: 'image' },
     h('div', { className: 'thumb' }, thumb),
     h('div', {},
@@ -387,10 +411,10 @@ function imageRow([key, label, size]) {
         input, h('label', { className: 'button', htmlFor: input.id }, '画像を選ぶ'),
         draft[key] && h('button', { type: 'button', className: 'button', onclick: () => { put({ [key]: '' }); render(); } }, '外す')),
       isLogo && h('label', { className: 'toggle' }, h('input', { type: 'checkbox', checked: draft.logoName, onchange: (e) => put({ logoName: e.target.checked }) }), 'ロゴの横に会社名も出す'),
-      isHero && draft[key] && positionField(thumb),
+      key === 'heroPhoto3' && (draft.heroPhoto || draft.heroPhoto2 || draft.heroPhoto3) && positionField(),
       error));
 }
-const imagePanel = () => [h('p', { className: 'note' }, '画像を選ぶと、プレビューにすぐ表示されます。「公開する」を押すまで、サイトには出ません。'), ...IMAGES.map(imageRow)];
+const imagePanel = () => [h('p', { className: 'note' }, 'トップの写真は3枚まで入り、2枚以上なら順に入れ替わります。画像を選ぶと、プレビューにすぐ表示されます。「公開する」を押すまで、サイトには出ません。'), ...IMAGES.map(imageRow)];
 
 // ---- 文章 ----
 function textField(key, label) {
